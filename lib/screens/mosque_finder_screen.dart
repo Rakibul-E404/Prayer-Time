@@ -50,6 +50,17 @@ class _MosqueFinderScreenState extends State<MosqueFinderScreen> {
         ),
       );
 
+    // 1b. Enable location permissions for Android WebView
+    if (Platform.isAndroid) {
+      final androidController = _controller.platform as AndroidWebViewController;
+      androidController.setGeolocationPermissionsPromptCallbacks(
+        onShowPrompt: (request) async => const GeolocationPermissionsResponse(
+          allow: true,
+          retain: true,
+        ),
+      );
+    }
+
     // 2. Start the location and loading process
     _startProcess();
   }
@@ -75,6 +86,8 @@ class _MosqueFinderScreenState extends State<MosqueFinderScreen> {
         desiredAccuracy: LocationAccuracy.high,
         timeLimit: const Duration(seconds: 5),
       );
+      
+      debugPrint('DEBUG: Current position: ${position.latitude}, ${position.longitude}');
       
       if (mounted) {
         final url = 'https://www.google.com/maps/search/mosques/@${position.latitude},${position.longitude},14z';
